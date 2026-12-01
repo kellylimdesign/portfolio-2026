@@ -266,6 +266,30 @@ a { color: inherit; text-decoration: none; }
 
 .plant-lift-layer.loaded { opacity: 1; }
 
+/* one-shot "you can click me" cue for the sill plants, played in a
+   left-to-right cascade shortly after the page loads (see
+   playInitialHint() in plants.js) -- a gentle sway around the same
+   50% 100% transform-origin the hover lift already uses, like a leaf
+   nudged by a breeze, not an attention-grabbing shake. JS removes the
+   class on animationend, so this never lingers or replays on its own;
+   it also drops the class immediately on hover/focus (see lift() in
+   plants.js) so a visitor's own hover-lift transform always wins over
+   the animation's. */
+@keyframes plant-hint-sway {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2deg); }
+  75% { transform: rotate(-1deg); }
+}
+
+.plant-lift-layer.hint-sway {
+  animation: plant-hint-sway 0.6s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plant-lift-layer.hint-sway { animation: none; }
+}
+
 /* the background fades out (not swapped/hidden outright) while a plant's
    detail view is open, entirely within .hero-image-wrap's own fixed-size
    box — nothing outside this box changes size or position, so the

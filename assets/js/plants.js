@@ -446,6 +446,34 @@
     positionAll(); // slides the plant back to its normal liftAnchor
   }
 
+  // one-shot "you can click me" cue: shortly after everything's loaded,
+  // each sill plant sways in turn, left to right, so a first-time (or
+  // every-time -- this replays on every load, no dismissal/localStorage)
+  // visitor's eye sweeps across all 5 hotspots. Hooked off window's own
+  // 'load' event (see bottom of this file) specifically because that
+  // fires only once every image -- including all 5 lift-layers -- has
+  // actually finished downloading, so entry.liftEl.complete is already
+  // true for all of them here and the cascade's left-to-right order
+  // reads as intentional rather than racing arbitrary network timing.
+  // See plant-hint-sway in site.css for the animation itself, and the
+  // lift() function above for why hovering mid-sway cancels it instead
+  // of fighting it.
+  function playInitialHint() {
+    if (galleryOpen || activeEntry) return; // mid-interaction already -- don't interrupt
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var sillEntries = entries.filter(function (e) { return e.hotspotEl && e.liftEl; });
+    sillEntries.forEach(function (entry, i) {
+      setTimeout(function () {
+        var el = entry.liftEl;
+        el.classList.add('hint-sway');
+        el.addEventListener('animationend', function onEnd() {
+          el.removeEventListener('animationend', onEnd);
+          el.classList.remove('hint-sway');
+        });
+      }, 400 + i * 150); // staggered cascade, not all 5 at once
+    });
+  }
+
   Object.keys(PLANTS).forEach(function (key) {
     var plant = PLANTS[key];
     var hotspotEl = document.getElementById(plant.hotspotId);
@@ -457,7 +485,10 @@
     hotspotEl.addEventListener('click', function () { showGallery(key); });
 
     if (liftEl) {
-      var lift = function () { liftEl.classList.add('lifted'); };
+      // dropping any still-running initial-load hint sway on real
+      // hover/focus so the two transform sources never fight each other
+      // -- a visitor's own interaction always wins over the one-shot cue
+      var lift = function () { liftEl.classList.remove('hint-sway'); liftEl.classList.add('lifted'); };
       var drop = function () { liftEl.classList.remove('lifted'); };
       hotspotEl.addEventListener('mouseenter', lift);
       hotspotEl.addEventListener('mouseleave', drop);
@@ -1020,5 +1051,6 @@
     window.addEventListener('resize', positionAllForCurrentState);
   }
   window.addEventListener('load', positionAllForCurrentState);
+  window.addEventListener('load', playInitialHint);
   positionAll();
 })();
