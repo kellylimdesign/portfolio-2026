@@ -78,7 +78,7 @@
       images: weatherImages('violet'),
       alt: 'African violet in a terracotta pot',
       name: 'African violet',
-      wateredOn: '2026-11-30',
+      wateredOn: '2026-12-04',
       needs: 'bright, indirect light; keep soil lightly moist, avoid wetting the leaves',
       hotspotRegion: {left: 0.29, top: 0.68, width: 0.095, height: 0.24},
       liftAnchor: {centerX: 0.32, bottom: SILL_LINE, height: 0.13},
@@ -169,7 +169,7 @@
       images: weatherImages('basil'),
       alt: 'Basil in a glass pot',
       name: 'Basil',
-      wateredOn: '2026-11-30',
+      wateredOn: '2026-12-04',
       galleryOnly: true,
     },
     cilantro: {
@@ -177,7 +177,7 @@
       images: weatherImages('cilantro'),
       alt: 'Cilantro in a glass pot',
       name: 'Cilantro',
-      wateredOn: '2026-11-30',
+      wateredOn: '2026-12-04',
       galleryOnly: true,
     },
   };
